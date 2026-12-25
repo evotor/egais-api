@@ -57,9 +57,9 @@ publishing {
     publications {
 
         mavenKotlin(MavenPublication) {
-            groupId 'ru.evotor'
+            groupId 'com.github.evotor'
             artifactId "egais-api"
-            version "0.0.121-dev"
+            version "rc23-0.0.9"
             artifact(sourceJar)
             artifact(layout.buildDirectory.file("outputs/aar/${project.name}-release.aar"))
 
