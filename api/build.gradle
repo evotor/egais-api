@@ -2,14 +2,14 @@ apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 
 apply plugin: 'maven-publish'
-apply plugin: 'org.jetbrains.dokka'
 
 
 android {
-    compileSdkVersion 29
+    namespace 'ru.evotor.egais.api'
+    compileSdk 34
     defaultConfig {
-        minSdkVersion 22
-        targetSdkVersion 29
+        minSdk 22
+        targetSdk 34
         versionCode 800
         versionName "0.0.9"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
@@ -20,8 +20,15 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
-    lintOptions {
+    lint {
         abortOnError false
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    kotlinOptions {
+        jvmTarget = '1.8'
     }
 }
 
@@ -36,30 +43,25 @@ dependencies {
 }
 
 task sourceJar(type: Jar) {
-    classifier "sources"
+    archiveClassifier = "sources"
     from android.sourceSets.main.java.srcDirs
 }
 
-dokkaJavadoc.configure {
-    outputDirectory.set(file("$buildDir/javadoc"))
-}
-
-// build a jar with javadoc
-task javadocJar(type: Jar, dependsOn: dokkaJavadoc) {
-    classifier = 'javadoc'
-    from dokkaJavadoc.outputDirectory
+tasks.configureEach {
+    if (it.name.startsWith("publish")) {
+        dependsOn(tasks.named("bundleReleaseAar"))
+    }
 }
 
 publishing {
     publications {
 
         mavenKotlin(MavenPublication) {
-            groupId 'ru.evotor'
+            groupId 'com.github.evotor'
             artifactId "egais-api"
-            version "0.0.121-dev"
+            version "rc23-0.0.9"
             artifact(sourceJar)
-            artifact(javadocJar)
-            artifact "${project.buildDir}/outputs/aar/${project.archivesBaseName}-release.aar"
+            artifact(layout.buildDirectory.file("outputs/aar/${project.name}-release.aar"))
 
             //generate pom nodes for dependencies
             pom.withXml {
